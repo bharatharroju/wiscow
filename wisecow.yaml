@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wisecow
+  namespace: wisecow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wisecow
+  template:
+    metadata:
+      labels:
+        app: wisecow
+    spec:
+      containers:
+      - name: wisecow
+        image: docker.io/bharath2236/wisecow:latest
+        ports:
+        - containerPort: 4499
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wisecow-svc
+  namespace: wisecow
+spec:
+  selector:
+    app: wisecow
+  ports:
+  - protocol: TCP
+    port: 80         # service port (ClusterIP / Ingress target)
+    targetPort: 4499 # container port inside Pod
+    nodePort: 30080  # fixed NodePort for external access
+  type: NodePort
+
